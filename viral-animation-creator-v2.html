@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ViralToon AI — Make Funny Viral Videos</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #13131f;
+    --border: #2a2a3f;
+    --accent: #ff3c5f;
+    --yellow: #ffe44d;
+    --cyan: #00e5ff;
+    --purple: #a855f7;
+    --text: #f0f0ff;
+    --muted: #888aaa;
+    --green: #00e676;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, #ff3c5f22 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, #a855f722 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, #00e5ff0a 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* API KEY BANNER */
+  .api-banner {
+    background: linear-gradient(135deg, #ffe44d22, #ff3c5f22);
+    border-bottom: 1px solid #ffe44d44;
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    flex-wrap: wrap; position: relative; z-index: 200;
+  }
+  .api-banner span { font-size: 0.85rem; color: var(--yellow); font-weight: 700; }
+  .api-input-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .api-key-input {
+    background: #0a0a0f; border: 1.5px solid #ffe44d55;
+    color: var(--text); border-radius: 8px; padding: 7px 14px;
+    font-family: 'Nunito', sans-serif; font-size: 0.82rem;
+    width: 280px; transition: border-color 0.2s;
+  }
+  .api-key-input:focus { outline: none; border-color: var(--yellow); }
+  .api-save-btn {
+    background: linear-gradient(135deg, var(--yellow), #ffb347);
+    color: #000; border: none; border-radius: 8px;
+    padding: 7px 16px; font-weight: 900; font-size: 0.82rem;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    transition: transform 0.15s;
+  }
+  .api-save-btn:hover { transform: scale(1.04); }
+  .api-status { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+  .api-status.ok { background: #00e67622; color: var(--green); border: 1px solid #00e67644; }
+  .api-status.err { background: #ff3c5f22; color: var(--accent); border: 1px solid #ff3c5f44; }
+  .api-status.none { background: #ffe44d22; color: var(--yellow); border: 1px solid #ffe44d44; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Bangers', cursive;
+    font-size: 2rem; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--yellow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-right { display: flex; gap: 12px; align-items: center; }
+  .badge {
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #fff; font-size: 0.7rem; font-weight: 900;
+    padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .btn {
+    padding: 10px 22px; border-radius: 50px; border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #ff6b35);
+    color: #fff; box-shadow: 0 4px 20px #ff3c5f44;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #ff3c5f66; }
+
+  /* HERO */
+  .hero {
+    text-align: center; padding: 80px 20px 50px;
+    position: relative; z-index: 1;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffe44d22, #ff3c5f22);
+    border: 1px solid #ffe44d44;
+    color: var(--yellow); font-size: 0.85rem; font-weight: 800;
+    padding: 6px 18px; border-radius: 30px; margin-bottom: 24px;
+    letter-spacing: 1px; text-transform: uppercase;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  .hero h1 {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 1.05; letter-spacing: 2px; margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 1.15rem; color: var(--muted); max-width: 560px; margin: 0 auto 36px; line-height: 1.7; }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-big {
+    padding: 16px 36px; font-size: 1.05rem; border-radius: 50px;
+    border: none; cursor: pointer; font-weight: 800;
+    font-family: 'Nunito', sans-serif; transition: all 0.2s;
+  }
+  .btn-big-primary {
+    background: linear-gradient(135deg, var(--accent), #ff6b35);
+    color: #fff; box-shadow: 0 6px 30px #ff3c5f55;
+  }
+  .btn-big-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px #ff3c5f77; }
+  .btn-big-secondary {
+    background: var(--card); color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-big-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .examples {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    padding: 0 20px 60px; position: relative; z-index: 1;
+  }
+  .example-chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 50px; padding: 8px 18px;
+    font-size: 0.88rem; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .example-chip span { font-size: 1.1rem; }
+
+  /* AI TOOLS INFO BAR */
+  .tools-bar {
+    max-width: 960px; margin: 0 auto 28px; padding: 0 20px;
+    position: relative; z-index: 1;
+  }
+  .tools-bar-inner {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .tools-bar-inner strong { font-size: 0.85rem; color: var(--cyan); }
+  .tool-chip {
+    background: #0a0a0f; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 12px;
+    font-size: 0.78rem; font-weight: 700; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .tool-chip.active { border-color: var(--green); color: var(--green); }
+  .tool-chip.soon { border-color: var(--purple); color: var(--purple); opacity: 0.7; }
+
+  /* CREATOR */
+  .creator-section {
+    max-width: 960px; margin: 0 auto; padding: 0 20px 80px;
+    position: relative; z-index: 1;
+  }
+  .section-title {
+    font-family: 'Bangers', cursive;
+    font-size: 2.2rem; letter-spacing: 1px; margin-bottom: 28px; text-align: center;
+  }
+  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 36px; }
+  @media(max-width:640px) { .steps { grid-template-columns: 1fr; } }
+  .step-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 18px;
+    text-align: center; position: relative; transition: border-color 0.2s, transform 0.2s;
+  }
+  .step-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .step-card.active { border-color: var(--accent); background: #ff3c5f0a; }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.95rem; margin: 0 auto 12px;
+  }
+  .step-card h3 { font-size: 0.95rem; font-weight: 800; margin-bottom: 6px; }
+  .step-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .creator-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; margin-bottom: 28px;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width:640px) { .row-2 { grid-template-columns: 1fr; } }
+
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 32px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+    min-height: 200px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: #ff3c5f08; }
+  .upload-zone.drag { border-color: var(--cyan); background: #00e5ff08; }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 2.5rem; }
+  .upload-zone h3 { font-weight: 800; font-size: 0.95rem; }
+  .upload-zone p { font-size: 0.8rem; color: var(--muted); }
+  .char-preview-wrap { display: none; flex-direction: column; align-items: center; gap: 10px; }
+  .char-preview-img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 3px solid var(--accent); }
+
+  .style-label { font-weight: 800; font-size: 0.9rem; margin-bottom: 12px; display: block; }
+  .style-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+  .style-opt {
+    background: #0a0a0f; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px 10px; text-align: center;
+    cursor: pointer; transition: all 0.18s; font-size: 0.82rem; font-weight: 700;
+  }
+  .style-opt:hover { border-color: var(--purple); }
+  .style-opt.selected { border-color: var(--accent); background: #ff3c5f12; color: var(--accent); }
+  .style-opt .emoji { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+
+  .prompt-area {
+    width: 100%; background: #0a0a0f; border: 1.5px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; padding: 16px; resize: vertical;
+    min-height: 120px; transition: border-color 0.2s; margin-top: 6px;
+  }
+  .prompt-area:focus { outline: none; border-color: var(--accent); }
+  .prompt-suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .suggestion-pill {
+    background: #0a0a0f; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 20px; padding: 5px 12px;
+    font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .suggestion-pill:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .settings-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 20px; }
+  @media(max-width:640px) { .settings-row { grid-template-columns: 1fr; } }
+  .setting-group label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .setting-select {
+    width: 100%; background: #0a0a0f; border: 1.5px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 10px 12px;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem;
+    appearance: none; cursor: pointer;
+  }
+  .setting-select:focus { outline: none; border-color: var(--cyan); }
+
+  .generate-btn {
+    width: 100%; padding: 18px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), #ff6b35, var(--purple));
+    background-size: 200% 200%;
+    color: #fff; font-family: 'Bangers', cursive;
+    font-size: 1.5rem; letter-spacing: 2px;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 6px 30px #ff3c5f44;
+    animation: gradShift 3s ease infinite;
+    margin-top: 24px;
+  }
+  @keyframes gradShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .generate-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px #ff3c5f77; }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* OUTPUT */
+  .output-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; display: none; }
+  .output-box.visible { display: block; }
+  .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .output-header h2 { font-family: 'Bangers', cursive; font-size: 1.5rem; letter-spacing: 1px; }
+  .share-btns { display: flex; gap: 8px; }
+  .share-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 0.8rem;
+    font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .share-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .video-preview {
+    background: #000; border-radius: 14px; overflow: hidden;
+    aspect-ratio: 9/16; max-width: 300px; margin: 0 auto 20px;
+    position: relative; box-shadow: 0 0 60px #ff3c5f33;
+  }
+  .video-canvas { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .video-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #1a0a2e, #0d1b2a, #1a0a2e); animation: bgShift 3s ease infinite alternate; }
+  @keyframes bgShift { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(30deg)} }
+  .video-character { position: relative; z-index: 2; font-size: 6rem; animation: charBounce 0.5s ease infinite alternate; }
+  @keyframes charBounce { 0%{transform:translateY(0) rotate(-5deg) scale(1)} 100%{transform:translateY(-15px) rotate(5deg) scale(1.05)} }
+  .video-caption { position: absolute; bottom: 30px; left: 10px; right: 10px; z-index: 3; text-align: center; font-family: 'Bangers', cursive; font-size: 1.3rem; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 8px #000, 0 0 20px var(--accent); background: rgba(0,0,0,0.5); border-radius: 8px; padding: 6px 10px; animation: captionPop 1s ease-out; }
+  @keyframes captionPop { 0%{transform:scale(0.8);opacity:0} 80%{transform:scale(1.05)} 100%{transform:scale(1);opacity:1} }
+  .video-emoji-burst { position: absolute; z-index: 4; font-size: 1.5rem; animation: burst 2s ease-in-out infinite; }
+  @keyframes burst { 0%{transform:translateY(0) translateX(0) scale(1);opacity:1} 100%{transform:translateY(-100px) translateX(20px) scale(0);opacity:0} }
+  .video-play-overlay { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); cursor: pointer; transition: background 0.2s; }
+  .video-play-overlay:hover { background: rgba(0,0,0,0.1); }
+  .play-icon { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; transition: transform 0.2s; }
+  .play-icon:hover { transform: scale(1.1); }
+
+  .script-output { background: #0a0a0f; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .script-output h3 { font-size: 0.85rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .script-output p { font-size: 0.92rem; line-height: 1.7; color: var(--text); }
+  .scene-tag { display: inline-block; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; margin-right: 6px; margin-bottom: 4px; }
+
+  /* LOADING */
+  .loading-state { text-align: center; padding: 40px; display: none; }
+  .loading-state.visible { display: block; }
+  .loader-ring { width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--border); border-top-color: var(--accent); animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .loading-steps { text-align: left; max-width: 280px; margin: 0 auto; }
+  .load-step { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.88rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .load-step.done { color: var(--green); }
+  .load-step.active { color: var(--text); }
+  .load-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .load-step.done .load-dot { background: var(--green); }
+  .load-step.active .load-dot { background: var(--accent); animation: blink 0.8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* AI BADGE in output */
+  .ai-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg,#a855f722,#00e5ff11); border: 1px solid #a855f744; color: var(--purple); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 800; margin-bottom: 12px; }
+
+  /* PRICING */
+  .pricing-section { max-width: 960px; margin: 0 auto; padding: 20px 20px 80px; position: relative; z-index: 1; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  @media(max-width:700px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .plan-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; position: relative; transition: transform 0.2s, border-color 0.2s; }
+  .plan-card:hover { transform: translateY(-4px); }
+  .plan-card.popular { border-color: var(--accent); }
+  .popular-tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg,var(--accent),var(--purple)); color: #fff; font-size: 0.72rem; font-weight: 900; padding: 4px 14px; border-radius: 20px; white-space: nowrap; }
+  .plan-name { font-family: 'Bangers', cursive; font-size: 1.5rem; letter-spacing: 1px; margin-bottom: 8px; }
+  .plan-price { font-family: 'Bangers', cursive; font-size: 3rem; letter-spacing: 1px; line-height: 1; margin-bottom: 6px; }
+  .plan-price sup { font-size: 1.2rem; vertical-align: top; margin-top: 10px; }
+  .plan-price span { font-size: 1rem; color: var(--muted); }
+  .plan-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 20px; }
+  .plan-features { list-style: none; margin-bottom: 24px; }
+  .plan-features li { font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .plan-features li::before { content: '✓'; color: var(--green); font-weight: 900; }
+  .plan-features li.no::before { content: '✗'; color: var(--muted); }
+  .plan-features li.no { color: var(--muted); }
+  .plan-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; }
+  .plan-btn-primary { background: linear-gradient(135deg,var(--accent),#ff6b35); color: #fff; box-shadow: 0 4px 20px #ff3c5f44; }
+  .plan-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #ff3c5f66; }
+  .plan-btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .plan-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* QUOTA */
+  .quota-bar { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+  .quota-label { font-size: 0.82rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .quota-track { flex: 1; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .quota-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--yellow)); border-radius: 99px; transition: width 0.5s ease; width: 33%; }
+  .quota-text { font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 36px; max-width: 440px; width: 100%; position: relative; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+  .modal h2 { font-family: 'Bangers', cursive; font-size: 1.8rem; letter-spacing: 1px; margin-bottom: 6px; }
+  .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+  .social-login { display: flex; gap: 12px; margin-bottom: 16px; }
+  .social-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border); background: transparent; color: var(--text); font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer; font-size: 0.88rem; transition: border-color 0.15s; }
+  .social-btn:hover { border-color: var(--accent); }
+  .divider { text-align: center; font-size: 0.75rem; color: var(--muted); margin: 12px 0; position: relative; }
+  .divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); }
+  .divider span, .divider { background: var(--card); padding: 0 10px; position: relative; }
+  .modal-input { width: 100%; background: #0a0a0f; border: 1.5px solid var(--border); color: var(--text); border-radius: 10px; padding: 12px 14px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; margin-bottom: 10px; transition: border-color 0.15s; }
+  .modal-input:focus { outline: none; border-color: var(--accent); }
+  .modal-submit { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg,var(--accent),var(--purple)); color: #fff; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1rem; cursor: pointer; margin-top: 6px; transition: transform 0.15s; }
+  .modal-submit:hover { transform: translateY(-2px); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px 24px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; z-index: 999; transition: transform 0.3s; box-shadow: 0 8px 30px #0006; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ERROR box */
+  .error-box { background: #ff3c5f15; border: 1px solid #ff3c5f44; border-radius: 12px; padding: 14px 18px; margin-top: 14px; font-size: 0.85rem; color: #ff8fa3; display: none; }
+  .error-box.visible { display: block; }
+</style>
+</head>
+<body>
+
+<!-- API KEY BANNER -->
+<div class="api-banner">
+  <span>🔑 Enter your Claude API Key to enable AI script generation:</span>
+  <div class="api-input-wrap">
+    <input class="api-key-input" type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." oninput="onApiKeyInput()"/>
+    <button class="api-save-btn" onclick="saveApiKey()">Save Key</button>
+    <span class="api-status none" id="apiStatus">No Key</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">ViralToon AI</div>
+  <div class="nav-right">
+    <span class="badge">🔥 Powered by Claude AI</span>
+    <button class="btn btn-outline" onclick="openModal('login')">Log In</button>
+    <button class="btn btn-primary" onclick="openModal('signup')">Start Free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">⚡ Real AI Video Script Generator</div>
+  <h1>Make <span>Viral</span> Funny<br/>Videos in Seconds</h1>
+  <p>Upload a character, describe the scene — Claude AI writes the script, adds sound cues & viral hooks. Export-ready for TikTok, Reels & Shorts.</p>
+  <div class="hero-btns">
+    <button class="btn-big btn-big-primary" onclick="document.querySelector('.creator-section').scrollIntoView({behavior:'smooth'})">🎬 Create Now — Free</button>
+    <button class="btn-big btn-big-secondary">▶ Watch Demo</button>
+  </div>
+</div>
+
+<div class="examples">
+  <div class="example-chip"><span>🦸</span> Superhero grocery fail</div>
+  <div class="example-chip"><span>🤖</span> Robot tries coffee</div>
+  <div class="example-chip"><span>🐱</span> Cat becomes CEO</div>
+  <div class="example-chip"><span>🐶</span> Dog steals snacks</div>
+</div>
+
+<!-- AI TOOLS BAR -->
+<div class="tools-bar">
+  <div class="tools-bar-inner">
+    <strong>🛠 AI Tools Used:</strong>
+    <div class="tool-chip active">🧠 Claude AI — Script &amp; Hook Writer</div>
+    <div class="tool-chip active">📝 AI Scene Breakdown</div>
+    <div class="tool-chip active">🎵 Sound Cue Generator</div>
+    <div class="tool-chip soon">🎬 Runway ML — Video (Coming Soon)</div>
+    <div class="tool-chip soon">🗣 ElevenLabs — Voiceover (Coming Soon)</div>
+    <div class="tool-chip soon">🎶 Suno AI — Music (Coming Soon)</div>
+  </div>
+</div>
+
+<!-- CREATOR SECTION -->
+<div class="creator-section">
+  <div class="section-title">🎬 CREATE YOUR VIRAL VIDEO</div>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step-card" id="step1card">
+      <div class="step-num">1</div>
+      <h3>Upload Character</h3>
+      <p>Upload any image — photo, cartoon, meme, or your face!</p>
+    </div>
+    <div class="step-card" id="step2card">
+      <div class="step-num">2</div>
+      <h3>Pick Style &amp; Write Scene</h3>
+      <p>Choose animation style and describe the funny situation.</p>
+    </div>
+    <div class="step-card" id="step3card">
+      <div class="step-num">3</div>
+      <h3>AI Generates Script</h3>
+      <p>Claude AI writes your 5-scene viral script with hooks &amp; captions.</p>
+    </div>
+  </div>
+
+  <!-- CREATOR BOX -->
+  <div class="creator-box">
+    <div class="row-2">
+      <!-- LEFT: UPLOAD + STYLE -->
+      <div>
+        <span class="style-label">🖼 Upload Character Image</span>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" accept="image/*" id="charInput" onchange="handleCharUpload(event)"/>
+          <div id="uploadContent">
+            <div class="upload-icon">🖼</div>
+            <h3>Drop image here or click</h3>
+            <p>JPG, PNG, GIF, WEBP · Max 5MB</p>
+          </div>
+          <div class="char-preview-wrap" id="charPreviewWrap">
+            <img id="charPreviewImg" class="char-preview-img" src="" alt="character"/>
+            <span style="font-size:0.8rem;color:var(--green);font-weight:800;">✓ Character loaded!</span>
+          </div>
+        </div>
+
+        <span class="style-label" style="margin-top:20px;">🎨 Animation Style</span>
+        <div class="style-grid">
+          <div class="style-opt selected" onclick="selectStyle(this,'Bouncy Cartoon')"><span class="emoji">🎈</span>Bouncy Cartoon</div>
+          <div class="style-opt" onclick="selectStyle(this,'Anime Dramatic')"><span class="emoji">⚡</span>Anime Dramatic</div>
+          <div class="style-opt" onclick="selectStyle(this,'Pixel Retro')"><span class="emoji">👾</span>Pixel Retro</div>
+          <div class="style-opt" onclick="selectStyle(this,'Meme Chaos')"><span class="emoji">💀</span>Meme Chaos</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: PROMPT -->
+      <div>
+        <span class="style-label">✍️ Describe the Funny Scene</span>
+        <textarea class="prompt-area" id="promptInput" placeholder="Example: Make Hulk walk into a supermarket, slip on a banana peel, crash into the cereal aisle, then cry while eating cereal on the floor. Add funny captions and rage sounds."></textarea>
+        <div class="prompt-suggestions">
+          <button class="suggestion-pill" onclick="addPrompt('slips on banana and cries')">🍌 Banana slip</button>
+          <button class="suggestion-pill" onclick="addPrompt('fails at cooking and sets kitchen on fire')">🔥 Kitchen disaster</button>
+          <button class="suggestion-pill" onclick="addPrompt('tries to fit into tiny chair')">🪑 Tiny chair</button>
+          <button class="suggestion-pill" onclick="addPrompt('dances badly at party')">💃 Bad dancing</button>
+          <button class="suggestion-pill" onclick="addPrompt('gets scared by a kitten')">😱 Scared by cat</button>
+        </div>
+
+        <div class="settings-row">
+          <div class="setting-group">
+            <label>Video Length</label>
+            <select class="setting-select" id="vidLength">
+              <option>15 sec (Reel)</option>
+              <option>30 sec</option>
+              <option>60 sec (Premium)</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>Mood</label>
+            <select class="setting-select" id="vidMood">
+              <option>Super Funny 😂</option>
+              <option>Cringe 😬</option>
+              <option>Epic Fail 💀</option>
+              <option>Wholesome 🥹</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>Platform</label>
+            <select class="setting-select" id="vidPlatform">
+              <option>TikTok</option>
+              <option>Instagram Reels</option>
+              <option>YouTube Shorts</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateVideo()">
+      🎬 GENERATE VIRAL VIDEO WITH AI
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" id="loadingState">
+    <div class="loader-ring"></div>
+    <p style="font-weight:800;margin-bottom:16px;font-size:1.05rem;">Claude AI is writing your viral script... 🔥</p>
+    <div class="loading-steps">
+      <div class="load-step" id="ls1"><div class="load-dot"></div> Analyzing scene description</div>
+      <div class="load-step" id="ls2"><div class="load-dot"></div> Writing funny script &amp; scenes</div>
+      <div class="load-step" id="ls3"><div class="load-dot"></div> Generating sound cues</div>
+      <div class="load-step" id="ls4"><div class="load-dot"></div> Crafting viral hook &amp; caption</div>
+      <div class="load-step" id="ls5"><div class="load-dot"></div> Optimizing for platform</div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-box" id="outputBox">
+    <div class="output-header">
+      <h2>🎉 YOUR VIRAL VIDEO IS READY!</h2>
+      <div class="share-btns">
+        <button class="share-btn" onclick="copyLink()">🔗 Copy Link</button>
+        <button class="share-btn" onclick="copyScript()">📋 Copy Script</button>
+      </div>
+    </div>
+
+    <div class="ai-badge">✨ Generated by Claude AI</div>
+
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
+      <div class="video-preview">
+        <div class="video-canvas">
+          <div class="video-bg"></div>
+          <div class="video-character" id="videoChar">🦸</div>
+          <div class="video-emoji-burst" style="top:10%;left:15%;animation-delay:0s">💥</div>
+          <div class="video-emoji-burst" style="top:20%;right:15%;animation-delay:0.7s">😂</div>
+          <div class="video-emoji-burst" style="top:50%;left:5%;animation-delay:1.4s">🔥</div>
+          <div class="video-caption" id="videoCaption">POV: AI just made you viral 💀</div>
+        </div>
+        <div class="video-play-overlay" id="playOverlay" onclick="togglePlay()">
+          <div class="play-icon" id="playIcon">▶</div>
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:220px;">
+        <div class="script-output">
+          <h3>📝 AI Generated Script</h3>
+          <p id="scriptContent" style="white-space:pre-line;">Loading...</p>
+        </div>
+        <div class="script-output">
+          <h3>🔊 Sound Cues</h3>
+          <p id="soundCues">Loading...</p>
+        </div>
+        <div class="script-output">
+          <h3>📱 Viral Hook &amp; Caption</h3>
+          <p id="viralHook">Loading...</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="generateVideo()" style="flex:1">🔄 Regenerate Script</button>
+      <button class="btn btn-outline" onclick="openModal('signup')" style="flex:1">⬆️ Upgrade for Full Video Export</button>
+    </div>
+  </div>
+
+  <!-- QUOTA -->
+  <div class="quota-bar" style="margin-top:20px;">
+    <span class="quota-label">Free Quota:</span>
+    <div class="quota-track"><div class="quota-fill" id="quotaFill" style="width:33%"></div></div>
+    <span class="quota-text" id="quotaText">1 of 3 used</span>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="pricing-section">
+  <div class="section-title">💎 CHOOSE YOUR PLAN</div>
+  <p style="text-align:center;color:var(--muted);margin-bottom:32px;font-size:0.95rem;">Start free. Upgrade when you go viral. Cancel anytime.</p>
+  <div class="pricing-grid">
+    <div class="plan-card">
+      <div class="plan-name">🆓 Free</div>
+      <div class="plan-price"><sup>$</sup>0<span>/mo</span></div>
+      <div class="plan-desc">Try before you go viral</div>
+      <ul class="plan-features">
+        <li>3 AI scripts/month</li>
+        <li>15-second scripts only</li>
+        <li>4 animation styles</li>
+        <li>Script export only</li>
+        <li class="no">No voiceover</li>
+        <li class="no">No video rendering</li>
+        <li class="no">No trending music</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="openModal('signup')">Start Free</button>
+    </div>
+    <div class="plan-card popular">
+      <div class="popular-tag">🔥 Most Popular</div>
+      <div class="plan-name">⚡ Pro</div>
+      <div class="plan-price"><sup>$</sup>19<span>/mo</span></div>
+      <div class="plan-desc">For serious creators going viral</div>
+      <ul class="plan-features">
+        <li>50 AI videos/month</li>
+        <li>Up to 60-second videos</li>
+        <li>10+ animation styles</li>
+        <li>1080p export (no watermark)</li>
+        <li>AI voiceover included</li>
+        <li>Trending music library</li>
+        <li>Priority AI generation</li>
+      </ul>
+      <button class="plan-btn plan-btn-primary" onclick="openModal('signup')">Get Pro — $19/mo</button>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">🚀 Agency</div>
+      <div class="plan-price"><sup>$</sup>79<span>/mo</span></div>
+      <div class="plan-desc">For brands &amp; content agencies</div>
+      <ul class="plan-features">
+        <li>Unlimited videos</li>
+        <li>Up to 3-minute videos</li>
+        <li>All styles + custom</li>
+        <li>4K export (no watermark)</li>
+        <li>Premium voiceover voices</li>
+        <li>Full music library</li>
+        <li>API access + white-label</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="openModal('signup')">Go Agency</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('login')">✕</button>
+    <h2>👋 Welcome Back</h2>
+    <p>Login to access your viral video dashboard</p>
+    <div class="social-login">
+      <button class="social-btn" onclick="closeModal('login');showToast('Logged in with Google!')">🇬 Google</button>
+      <button class="social-btn" onclick="closeModal('login');showToast('Logged in!')">🍎 Apple</button>
+    </div>
+    <div class="divider">or continue with email</div>
+    <input class="modal-input" type="email" placeholder="Your email"/>
+    <input class="modal-input" type="password" placeholder="Password"/>
+    <button class="modal-submit" onclick="closeModal('login');showToast('Welcome back! 🎉')">Login</button>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signup')">✕</button>
+    <h2>🚀 Start Making Viral Videos</h2>
+    <p>Free forever · No credit card needed · 3 scripts/month</p>
+    <div class="social-login">
+      <button class="social-btn" onclick="closeModal('signup');showToast('Account created! 🎉')">🇬 Google</button>
+      <button class="social-btn" onclick="closeModal('signup');showToast('Account created! 🎉')">🍎 Apple</button>
+    </div>
+    <div class="divider">or sign up with email</div>
+    <input class="modal-input" type="text" placeholder="Your name"/>
+    <input class="modal-input" type="email" placeholder="Email address"/>
+    <input class="modal-input" type="password" placeholder="Create password"/>
+    <button class="modal-submit" onclick="closeModal('signup');showToast('Account created! Welcome 🎉')">Create Free Account</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Done!</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────
+let selectedStyle = 'Bouncy Cartoon';
+let charUploaded = false;
+let isPlaying = false;
+let quotaUsed = 0;
+let lastGeneratedScript = '';
+let apiKey = localStorage.getItem('viraltoon_api_key') || '';
+
+// ─── API KEY ──────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if (apiKey) {
+    document.getElementById('apiKeyInput').value = apiKey;
+    updateApiStatus('ok');
+  }
+});
+
+function onApiKeyInput() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) updateApiStatus('none');
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) { updateApiStatus('none'); return; }
+  apiKey = val;
+  localStorage.setItem('viraltoon_api_key', apiKey);
+  updateApiStatus('ok');
+  showToast('🔑 API Key saved!');
+}
+
+function updateApiStatus(state) {
+  const el = document.getElementById('apiStatus');
+  el.className = 'api-status ' + state;
+  el.textContent = state === 'ok' ? '✓ Key Saved' : state === 'err' ? '✗ Invalid Key' : 'No Key';
+}
+
+// ─── CLAUDE API CALL ──────────────────────────────────────────────
+async function callClaudeAPI(prompt, style, length, mood, platform) {
+  if (!apiKey) {
+    throw new Error('No API key. Enter your Claude API key in the banner above.');
+  }
+
+  const systemPrompt = `You are a viral video script writer for TikTok, Instagram Reels, and YouTube Shorts. 
+You create extremely funny, meme-worthy content that goes viral. 
+Your scripts are punchy, unexpected, and perfectly timed for short-form video.
+You always respond in valid JSON format only — no markdown, no backticks.`;
+
+  const userPrompt = `Create a viral ${length} ${mood} video script for ${platform}.
+Animation style: ${style}
+Scene description: ${prompt}
+
+Respond with ONLY valid JSON in this exact format:
+{
+  "character_emoji": "🦸",
+  "scenes": [
+    "SCENE 1: [scene description with funny detail]",
+    "SCENE 2: [scene description]",
+    "SCENE 3: [scene description]",
+    "SCENE 4: [scene description]",
+    "SCENE 5: [punchline scene]"
+  ],
+  "sound_cues": "🎵 [Music/sound description] → 💥 [Effect] → 😂 [Reaction sounds]",
+  "viral_hook": "[Punchy TikTok caption with emoji and relevant hashtags]",
+  "video_caption": "[Short punchy text shown on screen, max 10 words]"
+}`;
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      updateApiStatus('err');
+      throw new Error('Invalid API key. Please check your Claude API key.');
+    }
+    throw new Error(err.error?.message || `API Error ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.content?.[0]?.text || '';
+
+  // Parse JSON (strip any accidental backticks)
+  const clean = text.replace(/```json|```/g, '').trim();
+  return JSON.parse(clean);
+}
+
+// ─── FALLBACK SCRIPTS (if no API key) ────────────────────────────
+const fallbackScripts = [
+  {
+    character_emoji: '🦸',
+    scenes: [
+      'SCENE 1: Character walks confidently into supermarket...',
+      'SCENE 2: Spots banana peel. Ignores it. Big mistake. 💀',
+      'SCENE 3: MASSIVE wipeout. 17 cereal boxes fly. Time slows.',
+      'SCENE 4: Sits in cereal pile. Crying. Eating Froot Loops. 😭',
+      'SCENE 5: Security guard just walks away slowly. Credits roll.'
+    ],
+    sound_cues: '🎵 Dramatic opera → 💥 Crash SFX → 😭 Sad trombone → 😂 Crowd laughing',
+    viral_hook: '"POV: You\'re too powerful for your own good 💀 #fyp #viral #funny"',
+    video_caption: 'Too powerful for this world 💀'
+  }
+];
+
+// ─── UI HELPERS ───────────────────────────────────────────────────
+function selectStyle(el, style) {
+  document.querySelectorAll('.style-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedStyle = style;
+}
+
+function addPrompt(text) {
+  const p = document.getElementById('promptInput');
+  p.value = (p.value ? p.value + ' ' : '') + text;
+  p.focus();
+}
+
+function handleCharUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('charPreviewImg').src = ev.target.result;
+    document.getElementById('uploadContent').style.display = 'none';
+    const wrap = document.getElementById('charPreviewWrap');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.alignItems = 'center';
+    charUploaded = true;
+    document.getElementById('step1card').classList.add('active');
+    document.getElementById('step2card').classList.add('active');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── MAIN GENERATE FUNCTION ───────────────────────────────────────
+async function generateVideo() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) {
+    showError('Please describe the funny scene first! ✍️');
+    return;
+  }
+
+  hideError();
+  document.getElementById('outputBox').classList.remove('visible');
+  document.getElementById('loadingState').style.display = 'block';
+  document.getElementById('loadingState').classList.add('visible');
+  document.getElementById('generateBtn').disabled = true;
+
+  const steps = ['ls1','ls2','ls3','ls4','ls5'];
+  steps.forEach(s => { const el = document.getElementById(s); el.classList.remove('done','active'); });
+  document.getElementById('ls1').classList.add('active');
+
+  let stepIndex = 0;
+  const stepInterval = setInterval(() => {
+    document.getElementById(steps[stepIndex]).classList.remove('active');
+    document.getElementById(steps[stepIndex]).classList.add('done');
+    stepIndex++;
+    if (stepIndex < steps.length) document.getElementById(steps[stepIndex]).classList.add('active');
+    else clearInterval(stepInterval);
+  }, 700);
+
+  try {
+    let scriptData;
+
+    if (apiKey) {
+      const length = document.getElementById('vidLength').value;
+      const mood = document.getElementById('vidMood').value;
+      const platform = document.getElementById('vidPlatform').value;
+      scriptData = await callClaudeAPI(prompt, selectedStyle, length, mood, platform);
+    } else {
+      // Fallback demo mode
+      await new Promise(r => setTimeout(r, 3500));
+      scriptData = fallbackScripts[Math.floor(Math.random() * fallbackScripts.length)];
+      showError('💡 No API key — showing demo script. Add your Claude API key above for real AI generation!');
+    }
+
+    clearInterval(stepInterval);
+    steps.forEach(s => { document.getElementById(s).classList.remove('active'); document.getElementById(s).classList.add('done'); });
+
+    setTimeout(() => showOutput(scriptData), 400);
+  } catch (err) {
+    clearInterval(stepInterval);
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('loadingState').classList.remove('visible');
+    document.getElementById('generateBtn').disabled = false;
+    showError('❌ ' + err.message);
+  }
+}
+
+function showOutput(data) {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('loadingState').classList.remove('visible');
+  document.getElementById('outputBox').classList.add('visible');
+  document.getElementById('generateBtn').disabled = false;
+  document.getElementById('step3card').classList.add('active');
+
+  document.getElementById('videoChar').textContent = charUploaded ? '🦸' : (data.character_emoji || '🎭');
+
+  const scenesHtml = (data.scenes || []).map((s, i) => {
+    const cleaned = s.replace(/^SCENE \d+:?\s*/i, '');
+    return `<span class="scene-tag">SCENE ${i+1}</span>${cleaned}`;
+  }).join('<br/><br/>');
+
+  lastGeneratedScript = (data.scenes || []).join('\n\n');
+
+  document.getElementById('scriptContent').innerHTML = scenesHtml || 'No script generated.';
+  document.getElementById('soundCues').textContent = data.sound_cues || '—';
+  document.getElementById('viralHook').innerHTML = `<em>${data.viral_hook || '—'}</em>`;
+  document.getElementById('videoCaption').textContent = data.video_caption || 'AI made this viral 🔥';
+
+  quotaUsed = Math.min(quotaUsed + 1, 3);
+  document.getElementById('quotaFill').style.width = (quotaUsed / 3 * 100) + '%';
+  document.getElementById('quotaText').textContent = `${quotaUsed} of 3 used`;
+
+  document.getElementById('outputBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── ERROR HELPERS ────────────────────────────────────────────────
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+function hideError() {
+  document.getElementById('errorBox').classList.remove('visible');
+}
+
+// ─── MODAL & MISC ─────────────────────────────────────────────────
+function togglePlay() {
+  isPlaying = !isPlaying;
+  document.getElementById('playOverlay').style.background = isPlaying ? 'transparent' : 'rgba(0,0,0,0.3)';
+  document.getElementById('playIcon').textContent = isPlaying ? '⏸' : '▶';
+}
+function openModal(type) { document.getElementById(type + 'Modal').classList.add('open'); }
+function closeModal(type) { document.getElementById(type + 'Modal').classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function copyLink() {
+  navigator.clipboard?.writeText(window.location.href).catch(()=>{});
+  showToast('🔗 Link copied!');
+}
+function copyScript() {
+  if (!lastGeneratedScript) { showToast('Generate a script first!'); return; }
+  navigator.clipboard?.writeText(lastGeneratedScript).catch(()=>{});
+  showToast('📋 Script copied!');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer(); dt.items.add(file);
+    document.getElementById('charInput').files = dt.files;
+    handleCharUpload({ target: { files: dt.files } });
+  }
+});
+</script>
+</body>
+</html>
